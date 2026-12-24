@@ -11,24 +11,29 @@ async function seedAdminUsers() {
     const adminUsers = [
       {
         username: 'admin',
-        password: 'pln123',
+        password: process.env.SEED_ADMIN_PASSWORD,
         name: 'Administrator',
         role: 'admin'
       },
       {
         username: 'superadmin',
-        password: 'superadmin123',
+        password: process.env.SEED_SUPERADMIN_PASSWORD,
         name: 'Super Administrator',
         role: 'superadmin'
       },
       {
         username: 'bertrand',
-        password: 'Benben10921',
+        password: process.env.SEED_SECOND_SUPERADMIN_PASSWORD,
         name: 'Bertrand',
         role: 'superadmin'
       }
     ];
     
+    const passwords = adminUsers.map(user => user.password);
+    if (passwords.some(value => !value?.trim()) || new Set(passwords).size !== passwords.length) {
+      throw new Error('Set three distinct seed passwords in the environment before seeding.');
+    }
+
     for (const userData of adminUsers) {
       try {
         // Hash password
@@ -56,6 +61,7 @@ async function seedAdminUsers() {
         
         console.log(`✅ Created admin user: ${user.username}`);
       } catch (error) {
+        process.exitCode = 1;
         console.error(`❌ Error creating user ${userData.username}:`, error);
       }
     }
@@ -78,6 +84,7 @@ async function seedAdminUsers() {
     });
     
   } catch (error) {
+    process.exitCode = 1;
     console.error('❌ Seeding failed:', error);
   } finally {
     await prisma.$disconnect();

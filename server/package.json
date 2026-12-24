@@ -1,6 +1,4 @@
 {
-  "username": "admin",
-  "password": "pln123",
   "name": "substation-monitoring-api",
   "version": "1.0.0",
   "description": "Backend API untuk monitoring gardu distribusi",
