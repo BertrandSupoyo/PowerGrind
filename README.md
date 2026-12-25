@@ -1,6 +1,39 @@
-# Monitoring Gardu Distribusi
+# PowerGrind
 
-Aplikasi monitoring gardu distribusi yang terintegrasi dengan database untuk manajemen data gardu distribusi secara real-time.
+**Distribution substation monitoring** · React / TypeScript / Node.js / Prisma
+
+PowerGrind brings substation records and daytime and nighttime measurements into one web application. Operators can compare phase readings, review historical measurements and export an Excel report without combining separate worksheets.
+
+## From readings to reports
+
+| Task | Where to start |
+| --- | --- |
+| Find a substation | [Search and filters](src/components/SubstationTable.tsx) |
+| Compare daytime and nighttime readings | [Measurement details](src/components/SubstationDetailModal.tsx) |
+| Review previous measurements | [History](src/components/RiwayatGarduTable.tsx) |
+| Generate a report | [Excel export](src/components/ExportSubstationExcel.ts) |
+
+For demonstrations, use synthetic readings and fictional locations. Keep operational records and credentials out of public examples.
+
+## Data model
+
+The [Prisma schema](prisma/schema.prisma) stores daytime and nighttime readings separately in PostgreSQL. Each table allows one record per substation, month and measurement point. A daytime reading and its nighttime counterpart can therefore share the same identifiers without overwriting each other.
+
+```mermaid
+erDiagram
+    Substation ||--o{ MeasurementSiang : daytime
+    Substation ||--o{ MeasurementMalam : nighttime
+```
+
+## Local configuration
+
+Use a development PostgreSQL database for `DATABASE_URL`. If running [the optional administrator seed](scripts/seedAdmin.js), set three distinct passwords in the process environment before starting it. Existing accounts are skipped. Running the seed again does not rotate passwords.
+
+- `SEED_ADMIN_PASSWORD`
+- `SEED_SUPERADMIN_PASSWORD`
+- `SEED_SECOND_SUPERADMIN_PASSWORD`
+
+## Panduan penggunaan dalam bahasa Indonesia
 
 ## 🚀 Quick Start
 
@@ -14,7 +47,7 @@ Aplikasi monitoring gardu distribusi yang terintegrasi dengan database untuk man
 Script ini akan:
 - ✅ Memeriksa instalasi Node.js dan npm
 - 📦 Menginstall semua dependencies
-- 🔧 Menjalankan backend server dengan SQLite database
+- 🔧 Menjalankan backend server dengan PostgreSQL
 - 🌐 Menjalankan frontend application
 - 📊 Membuka aplikasi di browser
 
@@ -70,8 +103,6 @@ Aplikasi ini sekarang terintegrasi penuh dengan database dan mendukung:
 
 ### Database yang Didukung
 - ✅ **PostgreSQL** (Production)
-- ✅ **MySQL** (Production)
-- ✅ **MongoDB** (Production)
 
 ### Fitur Database
 - 🔄 **Real-time Data Loading** - Data dimuat otomatis dari database
@@ -106,7 +137,7 @@ project/
 │   │   └── mockData.ts
 │   └── App.tsx            # Main application component
 ├── server/                # Backend API server
-│   ├── server.js          # Express.js server dengan SQLite
+│   ├── server.js          # Express.js server dengan PostgreSQL
 │   └── package.json       # Backend dependencies
 ├── start-app.sh           # Script untuk menjalankan aplikasi
 ├── SETUP_DATABASE.md      # Panduan setup database lengkap
@@ -153,7 +184,7 @@ interface SubstationData {
 
 ## 🗄️ Database Setup
 
-### PostgreSQL/MySQL (Production)
+### PostgreSQL (Production)
 Lihat file `SETUP_DATABASE.md` untuk panduan lengkap setup database production.
 
 ## 🔍 Testing
