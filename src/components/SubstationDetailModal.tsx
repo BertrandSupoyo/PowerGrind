@@ -35,8 +35,6 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [isEditingTanggal, setIsEditingTanggal] = useState(false);
   const [editedTanggal, setEditedTanggal] = useState('');
-  const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewPhotos, setPreviewPhotos] = useState<Record<string, string>>({});
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
@@ -65,8 +63,6 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
 
   useEffect(() => {
     // Reset previews when modal opens with a different substation
-    setPreviewPhoto(null);
-    setPendingFile(null);
     setPreviewPhotos({});
     setPendingFiles({});
   }, [isOpen, substation?.id]);
@@ -184,10 +180,6 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
     const day = String(d.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
-
-  const latestMeasurement = (substation.measurements && substation.measurements.length > 0)
-    ? substation.measurements[substation.measurements.length - 1]
-    : { r: '', s: '', t: '', n: '', rn: '', sn: '', tn: '', pp: '', pn: '' };
 
   const getMeasurementByRow = (measurements: any[], substationId: string, rowName: string) => {
     const found = measurements.find(
