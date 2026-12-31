@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from './ui/Button';
-import { Download, AlertCircle, Edit2, History } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import { ApiService } from '../services/api';
 
 // Tipe untuk measurement
@@ -342,7 +342,7 @@ export const RiwayatGarduTable: React.FC = () => {
                 )
               : [];
             results.push({ substation: detail, siang, malam });
-          } catch (e) {
+          } catch {
             results.push({ substation: sub, siang: [], malam: [] });
           }
         }
@@ -352,7 +352,7 @@ export const RiwayatGarduTable: React.FC = () => {
           [monthYearKey]: results
         }));
         setCurrentData(results);
-      } catch (e) {
+      } catch {
         setError('Gagal memuat riwayat pengukuran');
       } finally {
         setLoading(false);
@@ -618,8 +618,6 @@ export const RiwayatGarduTable: React.FC = () => {
               ) : (
                 processedData.map((row, idx) => {
                   const sub = row.substation || row;
-                  const siangMeasurement = row.siang && row.siang[0];
-                  const malamMeasurement = row.malam && row.malam[0];
 
                   return (
                     <tr key={sub.id || idx} className="hover:bg-gray-50">
@@ -659,7 +657,7 @@ export const RiwayatGarduTable: React.FC = () => {
 
           <div className="flex gap-1">
             {[...Array(Math.min(5, totalPages))].map((_, i) => {
-              let pageNum =
+              const pageNum =
                 totalPages <= 5
                   ? i + 1
                   : page <= 3
