@@ -72,6 +72,8 @@ export const userService = {
 
   // Delete user - simplified version
   async deleteUser(userId: number): Promise<void> {
+    // The simplified mock does not persist users, but retain the API signature.
+    void userId;
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve();
