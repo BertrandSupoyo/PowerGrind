@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Activity, Users, Settings, BarChart3, Plus, Edit2, Trash2 } from 'lucide-react';
+import { Users, BarChart3, Plus, Edit2, Trash2 } from 'lucide-react';
 import { DashboardStats } from '../types';
 import { userService } from '../services/userService';
 
