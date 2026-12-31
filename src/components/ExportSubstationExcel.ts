@@ -134,7 +134,7 @@ export async function exportSubstationToExcel(
   });
 
   // --- DATA ROWS ---
-  let currentRow = 6; // Start after header row 5
+  const currentRow = 6; // Start after header row 5
   
   // Merge cells untuk kolom 1-13 (data gardu)
   for (let c = 1; c <= 13; c++) {
@@ -165,7 +165,7 @@ export async function exportSubstationToExcel(
         const year = d.getFullYear();
         sheet.getCell(currentRow, 13).value = `${day}/${month}/${year}`;
       }
-    } catch (dateError) {
+    } catch {
       console.warn('Invalid date');
     }
   }
