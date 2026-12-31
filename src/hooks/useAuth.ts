@@ -4,7 +4,6 @@ import { User, AuthState } from '../types';
 // ⏱️ KONFIGURASI SESSION TIMEOUT (dalam milidetik)
 const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 menit
 const WARNING_TIME = 5 * 60 * 1000; // Warning 5 menit sebelum logout
-const INACTIVITY_CHECK_INTERVAL = 1000; // Check setiap 1 detik
 
 export const useAuth = () => {
   const [authState, setAuthState] = useState<AuthState>({
