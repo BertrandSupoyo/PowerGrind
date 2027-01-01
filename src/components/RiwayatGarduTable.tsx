@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Button } from './ui/Button';
 import { Download, AlertCircle } from 'lucide-react';
 import { ApiService } from '../services/api';
@@ -144,13 +144,7 @@ const HistoryModal = ({
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isOpen && measurementId) {
-      loadHistory();
-    }
-  }, [isOpen, measurementId]);
-
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoading(true);
     setErrorMessage(null);
     try {
@@ -167,7 +161,13 @@ const HistoryModal = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [measurementId]);
+
+  useEffect(() => {
+    if (isOpen && measurementId) {
+      void loadHistory();
+    }
+  }, [isOpen, measurementId, loadHistory]);
 
   if (!isOpen) return null;
 
