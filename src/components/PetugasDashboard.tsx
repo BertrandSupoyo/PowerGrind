@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Badge } from './ui/Badge';
-import { SubstationData, DashboardStats, User } from '../types';
+import { SubstationData, DashboardStats, User, MeasurementPayload } from '../types';
 import { useSubstations } from '../hooks/useSubstations';
 import { ApiService } from '../services/api';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -87,7 +87,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
       setLoading(true);
       const response = await ApiService.getDashboardStats();
       setStats(response);
-    } catch (err) {
+    } catch {
       setError('Failed to fetch dashboard stats');
     } finally {
       setLoading(false);
@@ -145,9 +145,9 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
     await ApiService.updateSubstation(updates.id, updates);
   };
 
-  const handleMeasChange = (setter: React.Dispatch<React.SetStateAction<any>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMeasChange = <T extends Record<string, string>,>(setter: React.Dispatch<React.SetStateAction<T>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setter((prev: any) => ({ ...prev, [name]: value }));
+    setter(prev => ({ ...prev, [name]: value }));
   };
 
   const handlePhotoChange = (type: 'R' | 'S' | 'T' | 'N' | 'PP' | 'PN') => async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -238,7 +238,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
 
       if (targetId) {
         const month = new Date().toISOString().slice(0, 7);
-        const tasks: Promise<any>[] = [];
+        const tasks: Promise<unknown>[] = [];
         if (hasAny(measSiang)) {
           tasks.push(ApiService.patchMeasurementsSiangBulk([{
             substationId: targetId,
@@ -538,7 +538,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                     ] as const).map((f) => (
                       <div key={f.name}>
                         <label className="block text-base md:text-sm font-medium text-gray-700 mb-1">{f.label}</label>
-                        <Input name={f.name} value={(formData as any)[f.name]} onChange={handleInputChange} placeholder={`Masukkan ${f.label.replace('*','').trim()}`} required={f.label.includes('*')} />
+                        <Input name={f.name} value={(formData as Record<string, string>)[f.name]} onChange={handleInputChange} placeholder={`Masukkan ${f.label.replace('*','').trim()}`} required={f.label.includes('*')} />
                       </div>
                     ))}
                   </div>
@@ -553,7 +553,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                 <CardContent className="space-y-4">
                   <div>
                     <label className="block text-base md:text-sm font-medium text-gray-700 mb-1">Pilihan Jurusan (Siang)</label>
-                    <select value={jurusanSiang} onChange={(e) => setJurusanSiang(e.target.value as any)} className="w-full border rounded-lg px-4 py-3 text-lg md:py-2 md:text-sm">
+                    <select value={jurusanSiang} onChange={(e) => setJurusanSiang(e.target.value as typeof jurusanSiang)} className="w-full border rounded-lg px-4 py-3 text-lg md:py-2 md:text-sm">
                       <option value="induk">Induk</option>
                       <option value="1">Jurusan 1</option>
                       <option value="2">Jurusan 2</option>
@@ -575,7 +575,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                     ] as const).map((f) => (
                       <div key={`siang-${f.key}`}>
                         <label className="block text-xs font-medium text-gray-600 mb-1">{f.label}</label>
-                        <Input name={f.key} value={(measSiang as any)[f.key]} onChange={handleMeasChange(setMeasSiang)} placeholder={f.label} type="number" step="any" />
+                        <Input name={f.key} value={(measSiang as Record<string, string>)[f.key]} onChange={handleMeasChange(setMeasSiang)} placeholder={f.label} type="number" step="any" />
                       </div>
                     ))}
                   </div>
@@ -590,7 +590,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                 <CardContent className="space-y-4">
                   <div>
                     <label className="block text-base md:text-sm font-medium text-gray-700 mb-1">Pilihan Jurusan (Malam)</label>
-                    <select value={jurusanMalam} onChange={(e) => setJurusanMalam(e.target.value as any)} className="w-full border rounded-lg px-4 py-3 text-lg md:py-2 md:text-sm">
+                    <select value={jurusanMalam} onChange={(e) => setJurusanMalam(e.target.value as typeof jurusanMalam)} className="w-full border rounded-lg px-4 py-3 text-lg md:py-2 md:text-sm">
                       <option value="induk">Induk</option>
                       <option value="1">Jurusan 1</option>
                       <option value="2">Jurusan 2</option>
@@ -612,7 +612,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                     ] as const).map((f) => (
                       <div key={`malam-${f.key}`}>
                         <label className="block text-xs font-medium text-gray-600 mb-1">{f.label}</label>
-                        <Input name={f.key} value={(measMalam as any)[f.key]} onChange={handleMeasChange(setMeasMalam)} placeholder={f.label} type="number" step="any" />
+                        <Input name={f.key} value={(measMalam as Record<string, string>)[f.key]} onChange={handleMeasChange(setMeasMalam)} placeholder={f.label} type="number" step="any" />
                       </div>
                     ))}
                   </div>
@@ -777,7 +777,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                   await refreshData();
                   setIsUpdateOpen(false);
                   setEditingSubstationId(null);
-                } catch (err) {
+                } catch {
                   alert('Gagal mengupdate gardu');
                 } finally {
                   setLoading(false);
@@ -801,7 +801,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                     ] as const).map((f) => (
                       <div key={`edit-${f.name}`}>
                         <label className="block text-sm font-medium text-gray-700 mb-1">{f.label}</label>
-                        <Input name={f.name} value={(editForm as any)[f.name]} onChange={(e)=> setEditForm(prev=>({ ...prev, [f.name]: e.target.value }))} required={f.label.includes('*')} />
+                        <Input name={f.name} value={(editForm as Record<string, string>)[f.name]} onChange={(e)=> setEditForm(prev=>({ ...prev, [f.name]: e.target.value }))} required={f.label.includes('*')} />
                       </div>
                     ))}
                   </CardContent>
@@ -810,14 +810,14 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                 <Card>
                   <CardHeader><CardTitle>Input Pengukuran Siang (opsional)</CardTitle></CardHeader>
                   <CardContent className="space-y-4">
-                    <select value={editJurusanSiang} onChange={(e)=> setEditJurusanSiang(e.target.value as any)} className="w-full border rounded-lg px-4 py-2">
+                    <select value={editJurusanSiang} onChange={(e)=> setEditJurusanSiang(e.target.value as typeof editJurusanSiang)} className="w-full border rounded-lg px-4 py-2">
                       <option value="induk">Induk</option><option value="1">Jurusan 1</option><option value="2">Jurusan 2</option><option value="3">Jurusan 3</option><option value="4">Jurusan 4</option>
                     </select>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                       {([ { key:'r',label:'R'},{ key:'s',label:'S'},{ key:'t',label:'T'},{ key:'n',label:'N'},{ key:'rn',label:'RN'},{ key:'sn',label:'SN'},{ key:'tn',label:'TN'},{ key:'pp',label:'Phasa-Phasa'},{ key:'pn',label:'Ujung'} ] as const).map(f=> (
                         <div key={`edit-siang-${f.key}`}>
                           <label className="block text-xs font-medium text-gray-600 mb-1">{f.label}</label>
-                          <Input name={f.key} value={(editMeasSiang as any)[f.key]} onChange={(e)=> setEditMeasSiang(prev=>({ ...prev, [f.key]: e.target.value }))} type="number" step="any" />
+                          <Input name={f.key} value={(editMeasSiang as Record<string, string>)[f.key]} onChange={(e)=> setEditMeasSiang(prev=>({ ...prev, [f.key]: e.target.value }))} type="number" step="any" />
                         </div>
                       ))}
                     </div>
@@ -827,14 +827,14 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
                 <Card>
                   <CardHeader><CardTitle>Input Pengukuran Malam (opsional)</CardTitle></CardHeader>
                   <CardContent className="space-y-4">
-                    <select value={editJurusanMalam} onChange={(e)=> setEditJurusanMalam(e.target.value as any)} className="w-full border rounded-lg px-4 py-2">
+                    <select value={editJurusanMalam} onChange={(e)=> setEditJurusanMalam(e.target.value as typeof editJurusanMalam)} className="w-full border rounded-lg px-4 py-2">
                       <option value="induk">Induk</option><option value="1">Jurusan 1</option><option value="2">Jurusan 2</option><option value="3">Jurusan 3</option><option value="4">Jurusan 4</option>
                     </select>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                       {([ { key:'r',label:'R'},{ key:'s',label:'S'},{ key:'t',label:'T'},{ key:'n',label:'N'},{ key:'rn',label:'RN'},{ key:'sn',label:'SN'},{ key:'tn',label:'TN'},{ key:'pp',label:'Phasa-Phasa'},{ key:'pn',label:'Ujung'} ] as const).map(f=> (
                         <div key={`edit-malam-${f.key}`}>
                           <label className="block text-xs font-medium text-gray-600 mb-1">{f.label}</label>
-                          <Input name={f.key} value={(editMeasMalam as any)[f.key]} onChange={(e)=> setEditMeasMalam(prev=>({ ...prev, [f.key]: e.target.value }))} type="number" step="any" />
+                          <Input name={f.key} value={(editMeasMalam as Record<string, string>)[f.key]} onChange={(e)=> setEditMeasMalam(prev=>({ ...prev, [f.key]: e.target.value }))} type="number" step="any" />
                         </div>
                       ))}
                     </div>
