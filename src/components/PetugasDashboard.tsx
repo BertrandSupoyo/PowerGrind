@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Badge } from './ui/Badge';
-import { SubstationData, DashboardStats, User, MeasurementPayload } from '../types';
+import { SubstationData, DashboardStats, User } from '../types';
 import { useSubstations } from '../hooks/useSubstations';
 import { ApiService } from '../services/api';
 import { LoadingSpinner } from './LoadingSpinner';
@@ -292,7 +292,7 @@ export const PetugasDashboard: React.FC<PetugasDashboardProps> = ({ user, onLogo
       alert(editingSubstationId ? 'Gardu berhasil diupdate!' : 'Gardu berhasil ditambahkan!');
       await refreshData();
       setActiveTab('list');
-    } catch (err) {
+    } catch {
       setError(editingSubstationId ? 'Gagal mengupdate gardu' : 'Gagal menambahkan gardu');
     } finally {
       setLoading(false);
