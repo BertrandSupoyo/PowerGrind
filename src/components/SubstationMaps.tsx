@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, } from 'react-leaflet'; //akan menggunakan usemapevent pada perkembangan berikutnya
-import L from 'leaflet';
+import L, { LeafletEvent } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from './ui/Button';
 import { SubstationData } from '../types';
@@ -43,8 +43,8 @@ export const SubstationMaps: React.FC<SubstationMapsProps> = ({
   }, [substation.latitude, substation.longitude]);
 
   // Handler drag marker
-  const handleMarkerDrag = (e: any) => {
-    const latlng = e.target.getLatLng();
+  const handleMarkerDrag = (e: LeafletEvent) => {
+    const latlng = (e.target as L.Marker).getLatLng();
     setPosition([latlng.lat, latlng.lng]);
     setInputLat(String(latlng.lat));
     setInputLng(String(latlng.lng));
