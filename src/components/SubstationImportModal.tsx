@@ -75,17 +75,18 @@ const SubstationImportModal: React.FC<SubstationImportModalProps> = ({ isOpen, o
       onSuccess();
       onClose();
 
-    } catch (error: any) { // RENAMED: err -> error
+    } catch (error: unknown) { // RENAMED: err -> error
       let errorMessage = 'Gagal mengimpor file.';
       
-      if (error.message?.includes('Failed to fetch')) {
+      const message = error instanceof Error ? error.message : '';
+      if (message.includes('Failed to fetch')) {
         errorMessage = 'Gagal terhubung ke server. Periksa koneksi internet.';
-      } else if (error.message?.includes('HTTP 413')) {
+      } else if (message.includes('HTTP 413')) {
         errorMessage = 'File terlalu besar untuk diupload.';
-      } else if (error.message?.includes('HTTP 400')) {
+      } else if (message.includes('HTTP 400')) {
         errorMessage = 'Format file tidak valid.';
-      } else if (error.message && error.message !== 'Server error') {
-        errorMessage = error.message;
+      } else if (message && message !== 'Server error') {
+        errorMessage = message;
       }
       
       setError(errorMessage);
