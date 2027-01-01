@@ -4,6 +4,7 @@ import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
 import { UserManagementModal } from './UserManagementModal';
 import { userService, User } from '../services/userService';
+import { DashboardStats, SubstationData } from '../types';
 import { 
   Users, 
   Database, 
@@ -23,8 +24,8 @@ import {
 
 interface AdminDashboardProps {
   onLogout: () => void;
-  substations: any[];
-  stats: any;
+  substations: SubstationData[];
+  stats: DashboardStats;
   currentUser?: {
     id: string;
     username: string;
@@ -438,7 +439,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       case 'users':
         return renderUsers();
       case 'logs':
-      //  return renderLogs();
+        return <div className="rounded-lg bg-white p-6 text-sm text-gray-600">Log aktivitas belum tersedia.</div>;
       case 'settings':
         return renderSettings();
       default:
