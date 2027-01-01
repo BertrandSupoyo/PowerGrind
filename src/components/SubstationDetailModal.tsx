@@ -204,7 +204,7 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
 
     ['induk', '1', '2', '3', '4'].forEach((rowName) => {
       const rowData: MeasurementPayload = {
-        substationId: substation?.id,
+        substationId: substation.id,
         row_name: rowName,
         month: substation?.tanggal ? new Date(substation.tanggal).toISOString().slice(0, 7) : '',
       };
@@ -226,7 +226,7 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
 
     ['induk', '1', '2', '3', '4'].forEach((rowName) => {
       const rowData: MeasurementPayload = {
-        substationId: substation?.id,
+        substationId: substation.id,
         row_name: rowName,
         month: substation?.tanggal ? new Date(substation.tanggal).toISOString().slice(0, 7) : '',
       };
