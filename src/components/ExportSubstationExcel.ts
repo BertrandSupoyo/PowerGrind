@@ -5,10 +5,11 @@ import { SubstationData } from '../types';
 /**
  * Export satu gardu ke Excel dengan template yang sama seperti API riwayat
  */
+type ExportMeasurement = NonNullable<SubstationData['measurements_siang']>[number];
 export async function exportSubstationToExcel(
   substation: SubstationData,
-  siangMeasurements: any[],
-  malamMeasurements: any[]
+  siangMeasurements: ExportMeasurement[],
+  malamMeasurements: ExportMeasurement[]
 ) {
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Detail Gardu');
@@ -171,10 +172,10 @@ export async function exportSubstationToExcel(
   }
   
   // Helper function untuk cari measurement berdasarkan row_name
-  const getMeasurementByRow = (measurements: any[], rowName: string) => {
-    return measurements?.find(
+  const getMeasurementByRow = (measurements: ExportMeasurement[], rowName: string): ExportMeasurement => {
+    return measurements.find(
       x => x.row_name?.toLowerCase() === rowName.toLowerCase()
-    ) || {};
+    ) ?? {};
   };
 
   // Isi data per jurusan (INDUK, 1, 2, 3, 4)
