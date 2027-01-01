@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Button } from './ui/Button';
 import { Download, AlertCircle } from 'lucide-react';
 import { ApiService } from '../services/api';
-import { SubstationData as GarduData, MeasurementRecord } from '../types';
+import { SubstationData as GarduData } from '../types';
 
 // Tipe untuk measurement
 interface Measurement {
