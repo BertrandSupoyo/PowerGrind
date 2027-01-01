@@ -95,6 +95,9 @@ export const useAuth = () => {
     startSessionTimer();
   };
 
+  const resetActivityTimerRef = useRef(resetActivityTimer);
+  resetActivityTimerRef.current = resetActivityTimer;
+
   // 🔧 FUNCTION: EXTEND SESSION (User click "Continue")
   const extendSession = () => {
     resetActivityTimer();
@@ -164,7 +167,7 @@ export const useAuth = () => {
         // Jangan reset timer jika warning sudah muncul
         return;
       }
-      resetActivityTimer();
+      resetActivityTimerRef.current();
     };
 
     // Tambahkan event listeners hanya sekali
