@@ -3,7 +3,7 @@ import { X, Edit2, Save, Ambulance as Cancel, MapPin, Zap, Activity, Calculator 
 import { Card, CardHeader, CardContent } from './ui/Card';
 import { Button } from './ui/Button';
 import { Badge } from './ui/Badge';
-import { SubstationData } from '../types';
+import { MeasurementPayload, MeasurementRecord, SubstationData } from '../types';
 import { SubstationMaps } from './SubstationMaps';
 import { ApiService } from '../services/api';
 import { exportSubstationToExcel } from './ExportSubstationExcel';
@@ -30,13 +30,11 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
   const [isEditingPower, setIsEditingPower] = useState(false);
   const [editedPower, setEditedPower] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
-  const [siangMeasurements, setSiangMeasurements] = useState<any[]>([]);
-  const [malamMeasurements, setMalamMeasurements] = useState<any[]>([]);
+  const [siangMeasurements, setSiangMeasurements] = useState<MeasurementRecord[]>([]);
+  const [malamMeasurements, setMalamMeasurements] = useState<MeasurementRecord[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isEditingTanggal, setIsEditingTanggal] = useState(false);
   const [editedTanggal, setEditedTanggal] = useState('');
-  const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [previewPhotos, setPreviewPhotos] = useState<Record<string, string>>({});
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
@@ -49,11 +47,11 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
 
       const siangResults = rowNames
         .map(rowName => siang.find(x => x.row_name?.toLowerCase() === rowName && String(x.substationId) === String(substation.id)) || null)
-        .filter(Boolean) as any[];
+        .filter((measurement): measurement is NonNullable<typeof measurement> => measurement !== null);
 
       const malamResults = rowNames
         .map(rowName => malam.find(x => x.row_name?.toLowerCase() === rowName && String(x.substationId) === String(substation.id)) || null)
-        .filter(Boolean) as any[];
+        .filter((measurement): measurement is NonNullable<typeof measurement> => measurement !== null);
 
       setSiangMeasurements(siangResults);
       setMalamMeasurements(malamResults);
@@ -65,8 +63,6 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
 
   useEffect(() => {
     // Reset previews when modal opens with a different substation
-    setPreviewPhoto(null);
-    setPendingFile(null);
     setPreviewPhotos({});
     setPendingFiles({});
   }, [isOpen, substation?.id]);
@@ -83,8 +79,8 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
       };
       reader.readAsDataURL(file);
     } else {
-      setPreviewPhotos(prev => { const c = { ...prev }; delete (c as any)[kind]; return c; });
-      setPendingFiles(prev => { const c = { ...prev }; delete (c as any)[kind]; return c; });
+      setPreviewPhotos(prev => { const c = { ...prev }; delete c[kind]; return c; });
+      setPendingFiles(prev => { const c = { ...prev }; delete c[kind]; return c; });
     }
   };
 
@@ -185,34 +181,30 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
     return `${year}-${month}-${day}`;
   };
 
-  const latestMeasurement = (substation.measurements && substation.measurements.length > 0)
-    ? substation.measurements[substation.measurements.length - 1]
-    : { r: '', s: '', t: '', n: '', rn: '', sn: '', tn: '', pp: '', pn: '' };
-
-  const getMeasurementByRow = (measurements: any[], substationId: string, rowName: string) => {
+  const getMeasurementByRow = (measurements: MeasurementRecord[], substationId: string, rowName: string): MeasurementRecord => {
     const found = measurements.find(
       m => m.row_name?.toLowerCase() === rowName.toLowerCase() && String(m.substationId) === String(substationId)
     );
-    return found || { id: null, r: '', s: '', t: '', n: '', rn: '', sn: '', tn: '', pp: '', pn: '', rata2: undefined, kva: undefined, persen: undefined, unbalanced: undefined };
+    return found || { r: 0, s: 0, t: 0, n: 0, rn: 0, sn: 0, tn: 0, pp: 0, pn: 0 };
   };
 
-  const handleCellChangeSiang = (measurementId: number | null, field: string, value: string) => {
+  const handleCellChangeSiang = (measurementId: number | undefined, field: string, value: string) => {
     const numValue = parseFloat(value) || 0;
     setSiangMeasurements(prev => prev.map(m => (m.id === measurementId ? { ...m, [field]: numValue } : m)));
   };
 
-  const handleCellChangeMalam = (measurementId: number | null, field: string, value: string) => {
+  const handleCellChangeMalam = (measurementId: number | undefined, field: string, value: string) => {
     const numValue = parseFloat(value) || 0;
     setMalamMeasurements(prev => prev.map(m => (m.id === measurementId ? { ...m, [field]: numValue } : m)));
   };
 
   const getDataFromUI = () => {
-    const siangData: any[] = [];
-    const malamData: any[] = [];
+    const siangData: MeasurementPayload[] = [];
+    const malamData: MeasurementPayload[] = [];
 
     ['induk', '1', '2', '3', '4'].forEach((rowName) => {
-      const rowData: any = {
-        substationId: substation?.id,
+      const rowData: MeasurementPayload = {
+        substationId: substation.id,
         row_name: rowName,
         month: substation?.tanggal ? new Date(substation.tanggal).toISOString().slice(0, 7) : '',
       };
@@ -233,8 +225,8 @@ export const SubstationDetailModal: React.FC<SubstationDetailModalProps> = ({
     });
 
     ['induk', '1', '2', '3', '4'].forEach((rowName) => {
-      const rowData: any = {
-        substationId: substation?.id,
+      const rowData: MeasurementPayload = {
+        substationId: substation.id,
         row_name: rowName,
         month: substation?.tanggal ? new Date(substation.tanggal).toISOString().slice(0, 7) : '',
       };

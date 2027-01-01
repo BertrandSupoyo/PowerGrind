@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card, CardHeader, CardContent } from './ui/Card';
 import { Button } from './ui/Button';
-import { Lock, User, Eye, EyeOff, Eye as ViewerIcon, Briefcase } from 'lucide-react';
+import { Lock, User, Eye, EyeOff, Eye as ViewerIcon } from 'lucide-react';
 
 interface AdminLoginProps {
   onLogin: (username: string, password: string) => Promise<void>;
@@ -14,7 +14,6 @@ interface AdminLoginProps {
 export const AdminLogin: React.FC<AdminLoginProps> = ({ 
   onLogin, 
   onViewerLogin,
-  onPetugasLogin, // Tambah prop
   loading = false, 
   error 
 }) => {

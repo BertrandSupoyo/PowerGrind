@@ -5,10 +5,11 @@ import { SubstationData } from '../types';
 /**
  * Export satu gardu ke Excel dengan template yang sama seperti API riwayat
  */
+type ExportMeasurement = NonNullable<SubstationData['measurements_siang']>[number];
 export async function exportSubstationToExcel(
   substation: SubstationData,
-  siangMeasurements: any[],
-  malamMeasurements: any[]
+  siangMeasurements: ExportMeasurement[],
+  malamMeasurements: ExportMeasurement[]
 ) {
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet('Detail Gardu');
@@ -134,7 +135,7 @@ export async function exportSubstationToExcel(
   });
 
   // --- DATA ROWS ---
-  let currentRow = 6; // Start after header row 5
+  const currentRow = 6; // Start after header row 5
   
   // Merge cells untuk kolom 1-13 (data gardu)
   for (let c = 1; c <= 13; c++) {
@@ -165,16 +166,16 @@ export async function exportSubstationToExcel(
         const year = d.getFullYear();
         sheet.getCell(currentRow, 13).value = `${day}/${month}/${year}`;
       }
-    } catch (dateError) {
+    } catch {
       console.warn('Invalid date');
     }
   }
   
   // Helper function untuk cari measurement berdasarkan row_name
-  const getMeasurementByRow = (measurements: any[], rowName: string) => {
-    return measurements?.find(
+  const getMeasurementByRow = (measurements: ExportMeasurement[], rowName: string): ExportMeasurement => {
+    return measurements.find(
       x => x.row_name?.toLowerCase() === rowName.toLowerCase()
-    ) || {};
+    ) ?? {};
   };
 
   // Isi data per jurusan (INDUK, 1, 2, 3, 4)

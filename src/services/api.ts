@@ -1,4 +1,4 @@
-import { SubstationData } from '../types';
+import { MeasurementPayload, MeasurementRecord, SubstationData } from '../types';
 
 // Konfigurasi API base URL - sesuaikan dengan endpoint database Anda
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
@@ -39,7 +39,7 @@ export class ApiService {
       if (!response.ok) {
         // Lempar error detail dari backend
         const error = new Error(`HTTP error! status: ${response.status}`);
-        (error as any).detail = data;
+        Object.assign(error, { detail: data });
         console.error('❌ API request failed with status:', response.status, 'data:', data);
         throw error;
       }
@@ -189,7 +189,7 @@ export class ApiService {
   }
 
   // Update measurement per baris
-  static async updateMeasurement(id: number, updates: any): Promise<void> {
+  static async updateMeasurement(id: number, updates: Partial<MeasurementRecord>): Promise<void> {
     await this.request(`/measurements/${id}`, {
       method: 'PUT',
       body: JSON.stringify(updates),
@@ -197,21 +197,21 @@ export class ApiService {
   }
 
   // PATCH bulk measurement siang
-  static async patchMeasurementsSiangBulk(measurements: any[]): Promise<any[]> {
-    const response = await ApiService.request('/measurements_siang/bulk', {
+  static async patchMeasurementsSiangBulk(measurements: MeasurementPayload[]): Promise<MeasurementRecord[]> {
+    const response = await ApiService.request<MeasurementRecord[]>('/measurements_siang/bulk', {
       method: 'PATCH',
       body: JSON.stringify(measurements),
     });
-    return (response.data ?? []) as any[];
+    return response.data ?? [];
   }
 
   // PATCH bulk measurement malam
-  static async patchMeasurementsMalamBulk(measurements: any[]): Promise<any[]> {
-    const response = await ApiService.request('/measurements_malam/bulk', {
+  static async patchMeasurementsMalamBulk(measurements: MeasurementPayload[]): Promise<MeasurementRecord[]> {
+    const response = await ApiService.request<MeasurementRecord[]>('/measurements_malam/bulk', {
       method: 'PATCH',
       body: JSON.stringify(measurements),
     });
-    return (response.data ?? []) as any[];
+    return response.data ?? [];
   }
 
   // Bulk import substations from Excel
@@ -227,7 +227,7 @@ export class ApiService {
 
   // Upload/replace substation photo via base64 string
   static async uploadSubstationPhoto(id: string, imageBase64: string, filename?: string, photoKind?: 'R'|'S'|'T'|'N'|'PP'|'PN'): Promise<SubstationData> {
-    const payload: any = { imageBase64 };
+    const payload: { imageBase64: string; filename?: string; photoKind?: 'R'|'S'|'T'|'N'|'PP'|'PN' } = { imageBase64 };
     if (filename) payload.filename = filename;
     if (photoKind) payload.photoKind = photoKind;
     const response = await this.request<SubstationData>(`/substations/${id}`, {
@@ -238,7 +238,7 @@ export class ApiService {
   }
 }
 
-export async function createMeasurementSiang(substationId: string, data: any) {
+export async function createMeasurementSiang(substationId: string, data: MeasurementPayload) {
   const res = await fetch(`${API_BASE_URL}/measurements_siang/${substationId}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -248,7 +248,7 @@ export async function createMeasurementSiang(substationId: string, data: any) {
   return await res.json();
 }
 
-export async function createMeasurementMalam(data: any) {
+export async function createMeasurementMalam(data: MeasurementPayload) {
   const res = await fetch('/api/measurements_malam', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -258,7 +258,7 @@ export async function createMeasurementMalam(data: any) {
   return await res.json();
 }
 
-export async function patchMeasurementsMalamBulk(measurements: any) {
+export async function patchMeasurementsMalamBulk(measurements: MeasurementPayload[]) {
   const res = await fetch('/api/measurements_malam/bulk', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },

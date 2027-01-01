@@ -38,6 +38,10 @@ export interface SubstationData {
     tn?: number;
     pp?: number;
     pn?: number;
+    rata2?: number;
+    kva?: number;
+    persen?: number;
+    unbalanced?: number;
     row_name?: string;
   }[];
   measurements_malam?: {
@@ -53,6 +57,10 @@ export interface SubstationData {
     tn?: number;
     pp?: number;
     pn?: number;
+    rata2?: number;
+    kva?: number;
+    persen?: number;
+    unbalanced?: number;
     row_name?: string;
   }[];
   status: 'normal' | 'warning' | 'critical' | 'non-active';
@@ -92,3 +100,31 @@ export interface AuthState {
   isAuthenticated: boolean;
   loading: boolean;
 }
+
+
+export interface MeasurementRecord {
+  id?: number;
+  substationId?: string;
+  month?: string;
+  row_name?: string;
+  r?: number;
+  s?: number;
+  t?: number;
+  n?: number;
+  rn?: number;
+  sn?: number;
+  tn?: number;
+  pp?: number;
+  pn?: number;
+  rata2?: number;
+  kva?: number;
+  persen?: number;
+  unbalanced?: number;
+  status?: 'ACTIVE' | 'SUPERSEDED' | 'DELETED';
+}
+
+export type MeasurementPayload = Omit<MeasurementRecord, 'id' | 'status'> & {
+  substationId: string;
+  row_name: string;
+  month: string;
+};

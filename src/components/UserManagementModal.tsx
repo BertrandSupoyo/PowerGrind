@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { X, Save, User, Lock, Mail, Shield } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
-import { Card, CardContent, CardHeader } from './ui/Card';
 
 interface User {
   id: number;

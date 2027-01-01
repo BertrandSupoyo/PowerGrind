@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Button } from './ui/Button';
-import { Download, AlertCircle, Edit2, History } from 'lucide-react';
+import { Download, AlertCircle } from 'lucide-react';
 import { ApiService } from '../services/api';
+import { SubstationData as GarduData } from '../types';
 
 // Tipe untuk measurement
 interface Measurement {
@@ -25,14 +26,14 @@ interface Measurement {
   status?: 'ACTIVE' | 'SUPERSEDED' | 'DELETED';
 }
 
-interface SubstationData {
-  substation: any;
+interface HistoricalSubstationData {
+  substation: GarduData;
   siang: Measurement[];
   malam: Measurement[];
 }
 
 interface HistoricalData {
-  [monthYearKey: string]: SubstationData[];
+  [monthYearKey: string]: HistoricalSubstationData[];
 }
 
 // ============ MODAL: EDIT MEASUREMENT ============
@@ -45,7 +46,7 @@ const EditMeasurementModal = ({
   measurement: Measurement | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: any) => void;
+  onSave: (data: { id?: number; newValue: number; reason: string }) => void;
 }) => {
   const [newValue, setNewValue] = useState<string>('');
   const [reason, setReason] = useState<string>('');
@@ -139,17 +140,11 @@ const HistoryModal = ({
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const [auditLog, setAuditLog] = useState<any[]>([]);
+  const [auditLog, setAuditLog] = useState<Array<Record<string, string | number | null | undefined>>>([]);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (isOpen && measurementId) {
-      loadHistory();
-    }
-  }, [isOpen, measurementId]);
-
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoading(true);
     setErrorMessage(null);
     try {
@@ -166,7 +161,13 @@ const HistoryModal = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [measurementId]);
+
+  useEffect(() => {
+    if (isOpen && measurementId) {
+      void loadHistory();
+    }
+  }, [isOpen, measurementId, loadHistory]);
 
   if (!isOpen) return null;
 
@@ -201,7 +202,7 @@ const HistoryModal = ({
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
                         {(log.changedBy ?? log.changed_by) || 'admin'} •{' '}
-                        {new Date(log.changedAt ?? log.changed_at).toLocaleString('id-ID')}
+                        {new Date(String(log.changedAt ?? log.changed_at ?? '')).toLocaleString('id-ID')}
                       </p>
                     </div>
                   </div>
@@ -231,8 +232,8 @@ export const RiwayatGarduTable: React.FC = () => {
   const [selectedMonth, setSelectedMonth] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('');
   const [historicalData, setHistoricalData] = useState<HistoricalData>({});
-  const [currentData, setCurrentData] = useState<SubstationData[]>([]);
-  const [allData, setAllData] = useState<any[]>([]);
+  const [currentData, setCurrentData] = useState<HistoricalSubstationData[]>([]);
+  const [allData, setAllData] = useState<GarduData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exportLoading, setExportLoading] = useState(false);
@@ -268,7 +269,7 @@ export const RiwayatGarduTable: React.FC = () => {
         const yearSet = new Set<string>();
         const monthSet = new Set<string>();
 
-        substations.forEach((sub: any) => {
+        substations.forEach((sub: GarduData) => {
           if (sub.tanggal) {
             const d = new Date(sub.tanggal);
             const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -325,24 +326,20 @@ export const RiwayatGarduTable: React.FC = () => {
           return month === selectedMonth && year === selectedYear;
         });
 
-        const results: SubstationData[] = [];
+        const results: HistoricalSubstationData[] = [];
         for (const sub of filteredSubs) {
           try {
             const detail = await ApiService.getSubstationById(sub.id);
             const monthLabel = `${selectedYear}-${selectedMonth}`;
             // Filter by status = ACTIVE only
-            const siang = Array.isArray((detail as any).measurements_siang)
-              ? (detail as any).measurements_siang.filter(
-                  (m: any) => m.month === monthLabel && m.status === 'ACTIVE'
-                )
-              : [];
-            const malam = Array.isArray((detail as any).measurements_malam)
-              ? (detail as any).measurements_malam.filter(
-                  (m: any) => m.month === monthLabel && m.status === 'ACTIVE'
-                )
-              : [];
+            const siang = detail.measurements_siang?.filter(
+              m => m.month === monthLabel && m.status === 'ACTIVE'
+            ) ?? [];
+            const malam = detail.measurements_malam?.filter(
+              m => m.month === monthLabel && m.status === 'ACTIVE'
+            ) ?? [];
             results.push({ substation: detail, siang, malam });
-          } catch (e) {
+          } catch {
             results.push({ substation: sub, siang: [], malam: [] });
           }
         }
@@ -352,7 +349,7 @@ export const RiwayatGarduTable: React.FC = () => {
           [monthYearKey]: results
         }));
         setCurrentData(results);
-      } catch (e) {
+      } catch {
         setError('Gagal memuat riwayat pengukuran');
       } finally {
         setLoading(false);
@@ -397,7 +394,7 @@ export const RiwayatGarduTable: React.FC = () => {
   }, [paginatedData]);
 
   // Handle update measurement
-  const handleUpdateMeasurement = async (updateData: any) => {
+  const handleUpdateMeasurement = async (updateData: { id?: number; newValue: number; reason: string }) => {
     try {
       const response = await fetch(`/api/export/riwayat?measurementId=${updateData.id}`, {
         method: 'PUT',
@@ -618,8 +615,6 @@ export const RiwayatGarduTable: React.FC = () => {
               ) : (
                 processedData.map((row, idx) => {
                   const sub = row.substation || row;
-                  const siangMeasurement = row.siang && row.siang[0];
-                  const malamMeasurement = row.malam && row.malam[0];
 
                   return (
                     <tr key={sub.id || idx} className="hover:bg-gray-50">
@@ -659,7 +654,7 @@ export const RiwayatGarduTable: React.FC = () => {
 
           <div className="flex gap-1">
             {[...Array(Math.min(5, totalPages))].map((_, i) => {
-              let pageNum =
+              const pageNum =
                 totalPages <= 5
                   ? i + 1
                   : page <= 3
