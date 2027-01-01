@@ -202,7 +202,7 @@ const HistoryModal = ({
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
                         {(log.changedBy ?? log.changed_by) || 'admin'} •{' '}
-                        {new Date(log.changedAt ?? log.changed_at).toLocaleString('id-ID')}
+                        {new Date(String(log.changedAt ?? log.changed_at ?? '')).toLocaleString('id-ID')}
                       </p>
                     </div>
                   </div>
