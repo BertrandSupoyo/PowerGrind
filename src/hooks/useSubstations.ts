@@ -283,7 +283,7 @@ export const useSubstations = () => {
   // 🔧 PERBAIKAN 11: Load data saat komponen mount dengan proper dependency
   useEffect(() => {
     loadSubstations();
-  }, []); // Empty dependency - hanya jalankan sekali saat mount
+  }, [loadSubstations]);
 
   // 🔧 PERBAIKAN 12: Update stats ketika substations berubah
   useEffect(() => {
